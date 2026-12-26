@@ -7,7 +7,7 @@
 <style>*{box-sizing:border-box}html,body{margin:0;height:100%;background:#241f5c;font-family:-apple-system,'Apple SD Gothic Neo',sans-serif;color:#fff}
 iframe{position:fixed;left:0;top:env(safe-area-inset-top);width:100%;height:calc(100% - env(safe-area-inset-top));border:0;background:#241f5c}
 main{max-width:420px;margin:0 auto;padding:calc(18vh) 22px 40px;text-align:center;line-height:1.55}h1{font-size:22px;margin:0 0 10px}p{font-size:16px;margin:0 0 18px}
-textarea{width:100%;height:96px;border:0;border-radius:12px;padding:14px;font-size:16px;color:#2e2a26;background:#fff}button{width:100%;margin-top:12px;padding:16px;border:0;border-radius:12px;background:#fff;color:#241f5c;font-size:17px;font-weight:700}#e{color:#ffd7c2;min-height:24px;margin-top:12px;font-size:15px}</style></head>
+textarea{width:100%;height:96px;border:0;border-radius:12px;padding:14px;font-size:16px;color:#2e2a26;background:#fff}button{width:100%;margin-top:12px;padding:16px;border:0;border-radius:12px;background:#fff;color:#241f5c;font-size:17px;font-weight:700}#e{color:#ffd7c2;min-height:24px;margin-top:12px;font-size:15px}#t{position:fixed;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9;background:#d63b70;border-radius:18px;padding:12px;display:flex;gap:12px;align-items:center;font-size:16px;line-height:1.45;box-shadow:0 8px 28px rgba(0,0,0,.35)}#t img{width:58px;border-radius:14px}#t div{flex:1}#t button{width:44px;height:44px;margin:0;padding:0;background:none;color:#fff;font-size:20px}</style></head>
 <body><main id="m" hidden><h1>ILOT 패킹</h1><p>받으신 앱 주소를 붙여 넣어 주세요. 한 번만 하면 됩니다.</p><textarea id="a" aria-label="앱 주소" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><button id="b">열기</button><div id="e" role="alert"></div></main>
 <script>
 /* 앱 주소와 열쇠는 이 파일에 없다. 링크의 # 뒤(서버로 전송되지 않는 부분)에서만 읽는다: #앱번호 또는 #앱번호.열쇠 */
@@ -17,7 +17,11 @@ function parse(t){let u;try{u=new URL(String(t).trim())}catch(e){return ''}
   const m=u.origin==='https://script.google.com'&&u.pathname.match(/^\/(?:a\/(?:macros\/)?[\w.-]+\/)?(?:macros\/)?s\/([\w-]+)\/exec$/);if(!m)return '';
   const k=u.searchParams.get('k'),h=m[1]+(k?'.'+k:'');return RE.test(h)?h:''}
 function show(){const m=location.hash.slice(1).match(RE),old=document.querySelector('iframe');if(old)old.remove();$('m').hidden=!!m;if(!m)return;
-  const f=document.createElement('iframe');f.title='ILOT 패킹';f.allow='clipboard-write; camera';f.src='https://script.google.com/macros/s/'+m[1]+'/exec?app=packing'+(m[2]?'&k='+m[2]:'');document.body.appendChild(f)}
-$('b').onclick=()=>{const h=parse($('a').value);if(!h){$('e').textContent='앱 주소가 아닙니다. 받은 주소를 처음부터 끝까지 복사해 주세요.';return}$('a').value='';location.replace('#'+h)};
+  const f=document.createElement('iframe');f.title='ILOT 패킹';f.allow='clipboard-write; camera';f.src='https://script.google.com/macros/s/'+m[1]+'/exec?app=packing'+(m[2]?'&k='+m[2]:'');document.body.appendChild(f);tip()}
+/* 새로 옮겨 온 폰에만: 홈 화면에 추가하는 법. 홈 화면에서 열면 나오지 않는다 */
+function tip(){if(!/[?&]n=1/.test(location.search)||navigator.standalone||matchMedia('(display-mode: standalone)').matches||$('t'))return;
+  const u=navigator.userAgent,k=/KAKAOTALK|Instagram|FBAN/i.test(u),i=/iPhone|iPad/i.test(u),d=document.createElement('div');d.id='t';
+  d.innerHTML='<img src="icon-180.png" alt=""><div><b>'+(k?'마지막 한 단계':'홈 화면에 요정을 놓으세요')+'</b><br>'+(k?(i?'지금은 카톡 안이에요. 공유나 ⋯ 버튼에서 <u>Safari로 열기</u>를 누르세요':'지금은 카톡 안이에요. ⋮ 버튼에서 <u>다른 브라우저로 열기</u>를 누르세요'):i?'Share(공유) → <u>Add to Home Screen(홈 화면에 추가)</u>':'⋮ 버튼 → <u>Add to Home screen(홈 화면에 추가)</u>')+'</div><button id="x" aria-label="닫기">✕</button>';document.body.appendChild(d);$('x').onclick=()=>d.remove()}
+$('b').onclick=()=>{const h=parse($('a').value);if(!h){$('e').textContent='앱 주소가 아닙니다. 받은 주소를 처음부터 끝까지 복사해 주세요.';return}$('a').value='';location.replace('?n=1#'+h)};
 addEventListener('hashchange',show);show();
 </script></body></html>
